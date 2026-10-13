@@ -11,7 +11,7 @@ export default function AboutPage() {
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
             <Leaf className="h-8 w-8 text-green-600" />
-            <h1 className="text-2xl font-bold text-green-800 dark:text-green-400">EcoTrack AI</h1>
+            <h1 className="text-2xl font-bold text-green-800 dark:text-green-400">GreenWise AI</h1>
           </Link>
           <nav className="hidden md:flex items-center gap-6">
             <Link
@@ -48,7 +48,7 @@ export default function AboutPage() {
             Our Mission: <span className="text-green-600">A Sustainable Future</span>
           </h2>
           <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto text-pretty">
-            EcoTrack AI was born from the belief that technology can empower individuals to make meaningful
+            GreenWise AI was born from the belief that technology can empower individuals to make meaningful
             environmental changes. We're making sustainability accessible, engaging, and impactful.
           </p>
         </div>

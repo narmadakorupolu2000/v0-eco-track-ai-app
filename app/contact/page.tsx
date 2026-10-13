@@ -14,7 +14,7 @@ export default function ContactPage() {
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
             <Leaf className="h-8 w-8 text-green-600" />
-            <h1 className="text-2xl font-bold text-green-800 dark:text-green-400">EcoTrack AI</h1>
+            <h1 className="text-2xl font-bold text-green-800 dark:text-green-400">GreenWise AI</h1>
           </Link>
           <nav className="hidden md:flex items-center gap-6">
             <Link
@@ -49,7 +49,7 @@ export default function ContactPage() {
         <div className="container mx-auto text-center">
           <h2 className="text-4xl font-bold text-gray-900 dark:text-white mb-6 text-balance">Get in Touch</h2>
           <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto text-pretty">
-            Have questions about EcoTrack AI? We'd love to hear from you. Send us a message and we'll respond as soon as
+            Have questions about GreenWise AI? We'd love to hear from you. Send us a message and we'll respond as soon as
             possible.
           </p>
         </div>
@@ -168,7 +168,7 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <h4 className="font-semibold mb-2">Can I use EcoTrack AI offline?</h4>
+                    <h4 className="font-semibold mb-2">Can I use GreenWise AI offline?</h4>
                     <p className="text-gray-600 dark:text-gray-300 text-sm">
                       Some features work offline, but AI classification and chat require an internet connection.
                     </p>

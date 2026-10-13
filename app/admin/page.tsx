@@ -59,7 +59,7 @@ export default function AdminDashboardPage() {
             <div className="flex items-center gap-4">
               <Link href="/" className="flex items-center gap-2">
                 <Leaf className="h-8 w-8 text-green-600" />
-                <h1 className="text-2xl font-bold text-green-800 dark:text-green-400">EcoTrack AI</h1>
+                <h1 className="text-2xl font-bold text-green-800 dark:text-green-400">GreenWise AI</h1>
               </Link>
               <Badge variant="secondary" className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
                 Admin Panel
@@ -91,7 +91,7 @@ export default function AdminDashboardPage() {
         {/* Welcome Section */}
         <div className="mb-8">
           <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Admin Dashboard</h2>
-          <p className="text-gray-600 dark:text-gray-300">Monitor and manage your EcoTrack AI platform</p>
+          <p className="text-gray-600 dark:text-gray-300">Monitor and manage your GreenWise AI platform</p>
         </div>
 
         {/* Key Metrics */}

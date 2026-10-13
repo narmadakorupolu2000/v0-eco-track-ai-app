@@ -46,7 +46,7 @@ export default function LoginPage() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2">
             <Leaf className="h-10 w-10 text-green-600" />
-            <h1 className="text-3xl font-bold text-green-800 dark:text-green-400">EcoTrack AI</h1>
+            <h1 className="text-3xl font-bold text-green-800 dark:text-green-400">GreenWise AI</h1>
           </Link>
         </div>
 
@@ -54,7 +54,7 @@ export default function LoginPage() {
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">Welcome Back</CardTitle>
             <CardDescription>
-              Sign in to your EcoTrack AI account to continue your environmental journey.
+              Sign in to your GreenWise AI account to continue your environmental journey.
             </CardDescription>
           </CardHeader>
           <CardContent>

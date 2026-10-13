@@ -1,239 +1,64 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Leaf, Recycle, Users, TrendingUp, Camera, MessageCircle } from "lucide-react"
+import { ArrowRight, Camera, Leaf, MessageCircle, Recycle, Sparkles, TrendingUp, Users } from "lucide-react"
+
+const features = [
+  { icon: Camera, title: "AI Waste Classification", description: "Upload photos of waste items to receive AI-powered classification and disposal recommendations.", color: "text-emerald-600", bg: "bg-emerald-50" },
+  { icon: MessageCircle, title: "EcoChat Assistant", description: "Get personalized environmental advice and answers to sustainability questions using our AI chatbot.", color: "text-green-700", bg: "bg-green-50" },
+  { icon: TrendingUp, title: "Carbon Footprint Tracking", description: "Monitor your daily activities and understand your environmental impact through detailed analytics.", color: "text-lime-700", bg: "bg-lime-50" },
+  { icon: Recycle, title: "Gamified Experience", description: "Earn eco-points, unlock achievements, and participate in sustainability challenges.", color: "text-teal-700", bg: "bg-teal-50" },
+  { icon: Users, title: "Community Impact", description: "Connect with an eco-conscious community and discover collective environmental improvements.", color: "text-emerald-700", bg: "bg-emerald-50" },
+  { icon: Leaf, title: "Personalized Sustainability Tips", description: "Receive AI-generated recommendations tailored to your lifestyle and environmental goals.", color: "text-green-700", bg: "bg-green-50" },
+]
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-green-950 dark:to-blue-950">
-      {/* Header */}
-      <header className="border-b bg-white/80 backdrop-blur-sm dark:bg-gray-900/80">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Leaf className="h-8 w-8 text-green-600" />
-            <h1 className="text-2xl font-bold text-green-800 dark:text-green-400">EcoTrack AI</h1>
-          </div>
-          <nav className="hidden md:flex items-center gap-6">
-            <Link
-              href="/features"
-              className="text-gray-600 hover:text-green-600 dark:text-gray-300 dark:hover:text-green-400"
-            >
-              Features
-            </Link>
-            <Link
-              href="/about"
-              className="text-gray-600 hover:text-green-600 dark:text-gray-300 dark:hover:text-green-400"
-            >
-              About
-            </Link>
-            <Link
-              href="/contact"
-              className="text-gray-600 hover:text-green-600 dark:text-gray-300 dark:hover:text-green-400"
-            >
-              Contact
-            </Link>
-            <Link href="/login">
-              <Button variant="outline" size="sm">
-                Login
-              </Button>
-            </Link>
-            <Link href="/register">
-              <Button size="sm">Get Started</Button>
-            </Link>
+    <div className="min-h-screen bg-[#F0FDF4] text-[#0F172A]">
+      <header className="border-b border-[#D1FAE5] bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+          <Link href="/" className="flex items-center gap-2.5" aria-label="GreenWise AI home">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-[#DCFCE7] text-[#166534]"><Leaf className="size-5" aria-hidden="true" /></span>
+            <span><span className="block text-lg font-bold tracking-tight text-[#166534]">GreenWise AI</span><span className="hidden text-[10px] font-medium text-[#64748B] sm:block">Smart environmental insights</span></span>
+          </Link>
+          <nav className="hidden items-center gap-7 md:flex" aria-label="Main navigation">
+            <Link href="/features" className="text-sm font-medium text-[#64748B] hover:text-[#166534]">Features</Link>
+            <Link href="/about" className="text-sm font-medium text-[#64748B] hover:text-[#166534]">About</Link>
+            <Link href="/contact" className="text-sm font-medium text-[#64748B] hover:text-[#166534]">Contact</Link>
+            <Link href="/login"><Button variant="outline" size="sm" className="border-[#A7F3D0] text-[#166534] hover:bg-[#F0FDF4]">Login</Button></Link>
+            <Link href="/register"><Button size="sm" className="bg-[#166534] text-white hover:bg-[#14532D]">Get Started</Button></Link>
           </nav>
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="py-20 px-4">
-        <div className="container mx-auto text-center">
-          <h2 className="text-5xl font-bold text-gray-900 dark:text-white mb-6 text-balance">
-            Track Your Environmental Impact with <span className="text-green-600">AI Power</span>
-          </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto text-pretty">
-            Join the movement towards a sustainable future. Use AI to classify waste, track your carbon footprint, and
-            get personalized eco-friendly recommendations.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/register">
-              <Button size="lg" className="bg-green-600 hover:bg-green-700">
-                Start Tracking Today
-              </Button>
-            </Link>
-            <Link href="/demo">
-              <Button size="lg" variant="outline">
-                Try Demo
-              </Button>
-            </Link>
+      <main>
+        <section className="relative overflow-hidden px-4 py-20 sm:py-28">
+          <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-[#A3E635]/20 blur-3xl" aria-hidden="true" />
+          <div className="relative mx-auto max-w-4xl text-center">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#A7F3D0] bg-white/70 px-4 py-2 text-sm font-medium text-[#059669]"><Sparkles className="size-4" aria-hidden="true" /> Intelligence for a healthier planet</div>
+            <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-6xl">Smart <span className="text-[#166534]">Environmental</span> Monitoring &amp; Insights</h1>
+            <p className="mx-auto mt-6 max-w-2xl text-pretty text-lg leading-8 text-[#64748B]">Make smarter environmental decisions with AI-powered waste classification, carbon footprint tracking, personalized sustainability recommendations, and community-driven impact.</p>
+            <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row"><Link href="/register"><Button size="lg" className="bg-[#166534] px-7 text-white hover:bg-[#14532D]">Start Tracking Today <ArrowRight data-icon="inline-end" /></Button></Link><Link href="/features"><Button size="lg" variant="outline" className="border-[#86EFAC] bg-white px-7 text-[#166534] hover:bg-[#DCFCE7]">Explore Features</Button></Link></div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Features Grid */}
-      <section className="py-16 px-4 bg-white/50 dark:bg-gray-900/50">
-        <div className="container mx-auto">
-          <h3 className="text-3xl font-bold text-center mb-12 text-gray-900 dark:text-white">
-            Powerful Features for Environmental Tracking
-          </h3>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <Card className="border-green-200 dark:border-green-800">
-              <CardHeader>
-                <Camera className="h-12 w-12 text-green-600 mb-4" />
-                <CardTitle>AI Waste Classification</CardTitle>
-                <CardDescription>
-                  Upload photos of waste items and get instant AI-powered classification and disposal recommendations.
-                </CardDescription>
-              </CardHeader>
-            </Card>
-
-            <Card className="border-blue-200 dark:border-blue-800">
-              <CardHeader>
-                <MessageCircle className="h-12 w-12 text-blue-600 mb-4" />
-                <CardTitle>EcoChat Assistant</CardTitle>
-                <CardDescription>
-                  Get personalized environmental advice and answers to your sustainability questions from our AI
-                  chatbot.
-                </CardDescription>
-              </CardHeader>
-            </Card>
-
-            <Card className="border-purple-200 dark:border-purple-800">
-              <CardHeader>
-                <TrendingUp className="h-12 w-12 text-purple-600 mb-4" />
-                <CardTitle>Carbon Footprint Tracking</CardTitle>
-                <CardDescription>
-                  Monitor your daily activities and see their environmental impact with detailed analytics.
-                </CardDescription>
-              </CardHeader>
-            </Card>
-
-            <Card className="border-orange-200 dark:border-orange-800">
-              <CardHeader>
-                <Recycle className="h-12 w-12 text-orange-600 mb-4" />
-                <CardTitle>Gamified Experience</CardTitle>
-                <CardDescription>
-                  Earn points, unlock achievements, and compete with friends to make sustainability fun.
-                </CardDescription>
-              </CardHeader>
-            </Card>
-
-            <Card className="border-teal-200 dark:border-teal-800">
-              <CardHeader>
-                <Users className="h-12 w-12 text-teal-600 mb-4" />
-                <CardTitle>Community Impact</CardTitle>
-                <CardDescription>
-                  Join a community of eco-warriors and see collective environmental improvements.
-                </CardDescription>
-              </CardHeader>
-            </Card>
-
-            <Card className="border-green-200 dark:border-green-800">
-              <CardHeader>
-                <Leaf className="h-12 w-12 text-green-600 mb-4" />
-                <CardTitle>Personalized Tips</CardTitle>
-                <CardDescription>
-                  Receive AI-generated recommendations tailored to your lifestyle and environmental goals.
-                </CardDescription>
-              </CardHeader>
-            </Card>
+        <section className="bg-white px-4 py-20 sm:py-24" id="features">
+          <div className="mx-auto max-w-7xl">
+            <div className="mx-auto mb-12 max-w-2xl text-center"><p className="mb-3 text-sm font-semibold uppercase tracking-widest text-[#059669]">Built for better choices</p><h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Intelligent Tools for a Greener Future</h2><p className="mt-4 text-lg text-[#64748B]">Discover powerful AI-driven tools designed to help you understand, reduce, and improve your environmental impact.</p></div>
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{features.map((feature) => { const Icon = feature.icon; return <Card key={feature.title} className="border-[#D1FAE5] bg-white shadow-sm transition-all hover:-translate-y-1 hover:border-[#86EFAC] hover:shadow-lg"><CardHeader className="gap-4"><div className={`flex size-12 items-center justify-center rounded-2xl ${feature.bg}`}><Icon className={`size-6 ${feature.color}`} aria-hidden="true" /></div><CardTitle className="text-lg text-[#0F172A]">{feature.title}</CardTitle><CardDescription className="leading-6 text-[#64748B]">{feature.description}</CardDescription></CardHeader></Card> })}</div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* CTA Section */}
-      <section className="py-20 px-4 bg-green-600 text-white">
-        <div className="container mx-auto text-center">
-          <h3 className="text-4xl font-bold mb-6">Ready to Make a Difference?</h3>
-          <p className="text-xl mb-8 text-green-100 max-w-2xl mx-auto">
-            Join thousands of users already making a positive environmental impact with EcoTrack AI.
-          </p>
-          <Link href="/register">
-            <Button size="lg" variant="secondary" className="bg-white text-green-600 hover:bg-gray-100">
-              Get Started Free
-            </Button>
-          </Link>
-        </div>
-      </section>
+        <section className="bg-[#166534] px-4 py-20 text-center text-white sm:py-24"><div className="mx-auto max-w-3xl"><h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Ready to Make a Difference?</h2><p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-[#D1FAE5]">Start your sustainability journey with intelligent insights that turn everyday actions into meaningful environmental impact.</p><Link href="/register"><Button size="lg" className="mt-8 bg-[#10B981] px-8 text-white hover:bg-[#059669]">Get Started Free <ArrowRight data-icon="inline-end" /></Button></Link></div></section>
+      </main>
 
-      {/* Footer */}
-      <footer className="bg-gray-900 text-white py-12 px-4">
-        <div className="container mx-auto">
-          <div className="grid md:grid-cols-4 gap-8">
-            <div>
-              <div className="flex items-center gap-2 mb-4">
-                <Leaf className="h-6 w-6 text-green-400" />
-                <span className="text-xl font-bold">EcoTrack AI</span>
-              </div>
-              <p className="text-gray-400">
-                Making environmental tracking accessible and engaging through AI technology.
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Features</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li>
-                  <Link href="/waste-classifier" className="hover:text-white">
-                    Waste Classification
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/eco-chat" className="hover:text-white">
-                    EcoChat
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/tracking" className="hover:text-white">
-                    Carbon Tracking
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Company</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li>
-                  <Link href="/about" className="hover:text-white">
-                    About
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/contact" className="hover:text-white">
-                    Contact
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/privacy" className="hover:text-white">
-                    Privacy
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Support</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li>
-                  <Link href="/help" className="hover:text-white">
-                    Help Center
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/docs" className="hover:text-white">
-                    Documentation
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/community" className="hover:text-white">
-                    Community
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-            <p>&copy; 2024 EcoTrack AI. All rights reserved.</p>
-          </div>
-        </div>
-      </footer>
+      <footer className="bg-[#052E16] px-4 py-14 text-white"><div className="mx-auto max-w-7xl"><div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4"><div><div className="mb-4 flex items-center gap-2"><Leaf className="size-6 text-[#10B981]" aria-hidden="true" /><span className="text-xl font-bold">GreenWise AI</span></div><p className="max-w-xs text-sm leading-6 text-[#A7F3D0]">Smart Environmental Monitoring &amp; Insights. Making environmental intelligence accessible and actionable through AI-powered sustainability technology.</p></div><FooterColumn title="Features" links={[["Waste Classification", "/waste-classifier"], ["EcoChat Assistant", "/eco-chat"], ["Carbon Tracking", "/tracking"]]} /><FooterColumn title="Company" links={[["About", "/about"], ["Contact", "/contact"], ["Privacy", "/privacy"]]} /><FooterColumn title="Support" links={[["Help Center", "/help"], ["Documentation", "/docs"], ["Community", "/community"]]} /></div><div className="mt-12 border-t border-[#166534] pt-7 text-center text-sm text-[#86EFAC]"><p>&copy; 2026 GreenWise AI. All rights reserved.</p></div></div></footer>
     </div>
   )
 }
+
+function FooterColumn({ title, links }: { title: string; links: string[][] }) {
+  return <div><h3 className="mb-4 font-semibold text-white">{title}</h3><ul className="flex flex-col gap-3 text-sm text-[#A7F3D0]">{links.map(([label, href]) => <li key={label}><Link href={href} className="hover:text-white">{label}</Link></li>)}</ul></div>
+}
+
+export const dynamic = "force-static"
