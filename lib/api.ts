@@ -9,6 +9,22 @@ export function apiUrl(path: string) {
   return `${API_URL.replace(/\/$/, "")}/${path.replace(/^\//, "")}`
 }
 
+async function getApiError(response: Response, fallback: string) {
+  const contentType = response.headers.get("content-type") ?? ""
+  const body = await response.text()
+
+  if (contentType.includes("application/json")) {
+    try {
+      const payload = JSON.parse(body) as { detail?: string; message?: string; error?: string }
+      return payload.detail ?? payload.message ?? payload.error ?? fallback
+    } catch {
+      return fallback
+    }
+  }
+
+  return body.trim().startsWith("<") ? fallback : body.trim() || fallback
+}
+
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = typeof window !== "undefined" ? window.sessionStorage.getItem("eco_track_access_token") : null
   const response = await fetch(apiUrl(path), {
@@ -21,8 +37,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   })
 
   if (!response.ok) {
-    const message = await response.text()
-    throw new Error(message || `Request failed with status ${response.status}`)
+    throw new Error(await getApiError(response, `Request failed with status ${response.status}`))
   }
 
   if (response.status === 204) return undefined as T
@@ -38,8 +53,7 @@ export async function login(email: string, password: string) {
   })
 
   if (!response.ok) {
-    const message = await response.text()
-    throw new Error(message || `Login failed with status ${response.status}`)
+    throw new Error(await getApiError(response, `Login failed with status ${response.status}`))
   }
 
   const data = (await response.json()) as { access_token?: string; token?: string }
