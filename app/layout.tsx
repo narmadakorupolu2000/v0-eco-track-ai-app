@@ -7,9 +7,9 @@ import { Suspense } from "react"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "EcoTrack AI - Track Your Environmental Impact",
+  title: "GreenWise AI | Smart Environmental Monitoring & Insights",
   description:
-    "AI-powered environmental tracking platform. Classify waste, track carbon footprint, and get personalized eco-friendly recommendations.",
+    "GreenWise AI makes environmental decisions smarter with AI-powered waste classification, carbon tracking, and personalized sustainability insights.",
   generator: "v0.app",
 }
 

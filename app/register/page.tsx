@@ -78,7 +78,7 @@ export default function RegisterPage() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2">
             <Leaf className="h-10 w-10 text-green-600" />
-            <h1 className="text-3xl font-bold text-green-800 dark:text-green-400">EcoTrack AI</h1>
+            <h1 className="text-3xl font-bold text-green-800 dark:text-green-400">GreenWise AI</h1>
           </Link>
         </div>
 

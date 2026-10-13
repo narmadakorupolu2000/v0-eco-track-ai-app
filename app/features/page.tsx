@@ -23,7 +23,7 @@ export default function FeaturesPage() {
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
             <Leaf className="h-8 w-8 text-green-600" />
-            <h1 className="text-2xl font-bold text-green-800 dark:text-green-400">EcoTrack AI</h1>
+            <h1 className="text-2xl font-bold text-green-800 dark:text-green-400">GreenWise AI</h1>
           </Link>
           <nav className="hidden md:flex items-center gap-6">
             <Link href="/features" className="text-green-600 font-medium">
@@ -63,7 +63,7 @@ export default function FeaturesPage() {
             Everything You Need to Track Your Environmental Impact
           </h2>
           <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto text-pretty">
-            Discover all the powerful features that make EcoTrack AI the most comprehensive environmental tracking
+            Discover all the powerful features that make GreenWise AI the most comprehensive environmental tracking
             platform available.
           </p>
         </div>
