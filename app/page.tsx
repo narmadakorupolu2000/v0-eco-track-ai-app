@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Leaf, Recycle, Users, TrendingUp, Camera, MessageCircle, ArrowRight, Sparkles } from "lucide-react"
+import { ArrowRight, Camera, Leaf, MessageCircle, Recycle, Sparkles, TrendingUp, Users } from "lucide-react"
 
 const features = [
   { icon: Camera, title: "AI Waste Classification", description: "Upload photos of waste items to receive AI-powered classification and disposal recommendations.", color: "text-emerald-600", bg: "bg-emerald-50" },
@@ -18,17 +18,15 @@ export default function HomePage() {
       <header className="border-b border-[#D1FAE5] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2.5" aria-label="GreenWise AI home">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-[#DCFCE7] text-[#166534]">
-              <Leaf className="size-5" aria-hidden="true" />
-            </span>
-            <div><span className="block text-lg font-bold tracking-tight text-[#166534]">GreenWise AI</span><span className="hidden text-[10px] font-medium text-[#64748B] sm:block">Smart environmental insights</span></div>
+            <span className="flex size-9 items-center justify-center rounded-xl bg-[#DCFCE7] text-[#166534]"><Leaf className="size-5" aria-hidden="true" /></span>
+            <span><span className="block text-lg font-bold tracking-tight text-[#166534]">GreenWise AI</span><span className="hidden text-[10px] font-medium text-[#64748B] sm:block">Smart environmental insights</span></span>
           </Link>
           <nav className="hidden items-center gap-7 md:flex" aria-label="Main navigation">
-            <Link href="/features" className="text-sm font-medium text-[#64748B] transition-colors hover:text-[#166534]">Features</Link>
-            <Link href="/about" className="text-sm font-medium text-[#64748B] transition-colors hover:text-[#166534]">About</Link>
-            <Link href="/contact" className="text-sm font-medium text-[#64748B] transition-colors hover:text-[#166534]">Contact</Link>
+            <Link href="/features" className="text-sm font-medium text-[#64748B] hover:text-[#166534]">Features</Link>
+            <Link href="/about" className="text-sm font-medium text-[#64748B] hover:text-[#166534]">About</Link>
+            <Link href="/contact" className="text-sm font-medium text-[#64748B] hover:text-[#166534]">Contact</Link>
             <Link href="/login"><Button variant="outline" size="sm" className="border-[#A7F3D0] text-[#166534] hover:bg-[#F0FDF4]">Login</Button></Link>
-            <Link href="/register"><Button size="sm" className="bg-[#166534] text-white shadow-sm hover:bg-[#14532D]">Get Started</Button></Link>
+            <Link href="/register"><Button size="sm" className="bg-[#166534] text-white hover:bg-[#14532D]">Get Started</Button></Link>
           </nav>
         </div>
       </header>
@@ -38,19 +36,16 @@ export default function HomePage() {
           <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-[#A3E635]/20 blur-3xl" aria-hidden="true" />
           <div className="relative mx-auto max-w-4xl text-center">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#A7F3D0] bg-white/70 px-4 py-2 text-sm font-medium text-[#059669]"><Sparkles className="size-4" aria-hidden="true" /> Intelligence for a healthier planet</div>
-            <h1 className="text-balance text-4xl font-bold tracking-tight text-[#0F172A] sm:text-6xl">Smart <span className="text-[#166534]">Environmental</span> Monitoring &amp; Insights</h1>
+            <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-6xl">Smart <span className="text-[#166534]">Environmental</span> Monitoring &amp; Insights</h1>
             <p className="mx-auto mt-6 max-w-2xl text-pretty text-lg leading-8 text-[#64748B]">Make smarter environmental decisions with AI-powered waste classification, carbon footprint tracking, personalized sustainability recommendations, and community-driven impact.</p>
-            <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link href="/register"><Button size="lg" className="bg-[#166534] px-7 text-white shadow-lg shadow-[#166534]/15 hover:bg-[#14532D]">Start Tracking Today <ArrowRight data-icon="inline-end" /></Button></Link>
-              <Link href="/features"><Button size="lg" variant="outline" className="border-[#86EFAC] bg-white px-7 text-[#166534] hover:bg-[#DCFCE7]">Explore Features</Button></Link>
-            </div>
+            <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row"><Link href="/register"><Button size="lg" className="bg-[#166534] px-7 text-white hover:bg-[#14532D]">Start Tracking Today <ArrowRight data-icon="inline-end" /></Button></Link><Link href="/features"><Button size="lg" variant="outline" className="border-[#86EFAC] bg-white px-7 text-[#166534] hover:bg-[#DCFCE7]">Explore Features</Button></Link></div>
           </div>
         </section>
 
         <section className="bg-white px-4 py-20 sm:py-24" id="features">
           <div className="mx-auto max-w-7xl">
             <div className="mx-auto mb-12 max-w-2xl text-center"><p className="mb-3 text-sm font-semibold uppercase tracking-widest text-[#059669]">Built for better choices</p><h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Intelligent Tools for a Greener Future</h2><p className="mt-4 text-lg text-[#64748B]">Discover powerful AI-driven tools designed to help you understand, reduce, and improve your environmental impact.</p></div>
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{features.map(({ icon: Icon, title, description, color, bg }) => <Card key={title} className="border-[#D1FAE5] bg-white shadow-sm transition-all hover:-translate-y-1 hover:border-[#86EFAC] hover:shadow-lg hover:shadow-[#166534]/5"><CardHeader className="gap-4"><div className={`flex size-12 items-center justify-center rounded-2xl ${bg}`}><Icon className={`size-6 ${color}`} aria-hidden="true" /></div><CardTitle className="text-lg text-[#0F172A]">{title}</CardTitle><CardDescription className="leading-6 text-[#64748B]">{description}</CardDescription></CardHeader></Card>))}</div>
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{features.map((feature) => { const Icon = feature.icon; return <Card key={feature.title} className="border-[#D1FAE5] bg-white shadow-sm transition-all hover:-translate-y-1 hover:border-[#86EFAC] hover:shadow-lg"><CardHeader className="gap-4"><div className={`flex size-12 items-center justify-center rounded-2xl ${feature.bg}`}><Icon className={`size-6 ${feature.color}`} aria-hidden="true" /></div><CardTitle className="text-lg text-[#0F172A]">{feature.title}</CardTitle><CardDescription className="leading-6 text-[#64748B]">{feature.description}</CardDescription></CardHeader></Card> })}</div>
           </div>
         </section>
 
@@ -63,7 +58,7 @@ export default function HomePage() {
 }
 
 function FooterColumn({ title, links }: { title: string; links: string[][] }) {
-  return <div><h3 className="mb-4 font-semibold text-white">{title}</h3><ul className="flex flex-col gap-3 text-sm text-[#A7F3D0]">{links.map(([label, href]) => <li key={label}><Link href={href} className="transition-colors hover:text-white">{label}</Link></li>)}</ul></div>
+  return <div><h3 className="mb-4 font-semibold text-white">{title}</h3><ul className="flex flex-col gap-3 text-sm text-[#A7F3D0]">{links.map(([label, href]) => <li key={label}><Link href={href} className="hover:text-white">{label}</Link></li>)}</ul></div>
 }
 
 export const dynamic = "force-static"
