@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { getDashboard } from "@/lib/api"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -21,20 +22,23 @@ import {
 import { LogoutButton } from "@/components/logout-button"
 
 export default function DashboardPage() {
-  const [user] = useState({
-    name: "John Doe",
-    email: "john@example.com",
-    points: 1250,
-    level: "Eco Warrior",
-    streak: 7,
-  })
+  const [dashboard, setDashboard] = useState<Awaited<ReturnType<typeof getDashboard>> | null>(null)
+  const [error, setError] = useState("")
 
-  const [stats] = useState({
-    carbonSaved: 45.2,
-    itemsClassified: 128,
-    weeklyGoal: 75,
-    weeklyProgress: 60,
-  })
+  useEffect(() => {
+    getDashboard()
+      .then(setDashboard)
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : "Unable to load your dashboard")
+        window.location.assign("/login")
+      })
+  }, [])
+
+  if (!dashboard) {
+    return <main className="flex min-h-screen items-center justify-center p-6">{error || "Loading your dashboard..."}</main>
+  }
+
+  const { user, stats } = dashboard
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-green-950 dark:to-blue-950">

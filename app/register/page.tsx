@@ -57,6 +57,9 @@ export default function RegisterPage() {
     }
 
     try {
+      if (typeof window !== "undefined") {
+        window.sessionStorage.removeItem("eco_track_access_token")
+      }
       const username = formData.email.split("@")[0].trim()
       await register({
         email: formData.email,
