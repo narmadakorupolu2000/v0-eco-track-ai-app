@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Leaf, Eye, EyeOff, Mail, Lock, User } from "lucide-react"
+import { login, register } from "@/lib/api"
 
 export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false)
@@ -56,16 +57,17 @@ export default function RegisterPage() {
     }
 
     try {
-      // TODO: Implement actual registration logic
-      console.log("Registration attempt:", formData)
-
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-
-      // For demo purposes, redirect to dashboard
-      window.location.href = "/dashboard"
+      const username = formData.email.split("@")[0].trim()
+      await register({
+        email: formData.email,
+        username,
+        full_name: `${formData.firstName.trim()} ${formData.lastName.trim()}`.trim(),
+        password: formData.password,
+      })
+      await login(formData.email, formData.password)
+      window.location.assign("/dashboard")
     } catch (err) {
-      setError("Registration failed. Please try again.")
+      setError(err instanceof Error ? err.message : "Registration failed. Please try again.")
     } finally {
       setIsLoading(false)
     }
