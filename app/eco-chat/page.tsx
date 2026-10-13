@@ -9,7 +9,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Leaf, Send, Bot, User, Lightbulb, Recycle, TreePine, Zap, Settings, LogOut, Bell, Search } from "lucide-react"
+import { Leaf, Send, Bot, User, Lightbulb, Recycle, TreePine, Zap, Settings, Bell, Search } from "lucide-react"
+  import { LogoutButton } from "@/components/logout-button"
 
 interface Message {
   id: string
@@ -173,10 +174,7 @@ export default function EcoChatPage() {
               <Button variant="ghost" size="sm">
                 <Settings className="h-4 w-4" />
               </Button>
-              <Button variant="outline" size="sm">
-                <LogOut className="h-4 w-4 mr-2" />
-                Logout
-              </Button>
+  <LogoutButton />
             </div>
           </div>
         </div>

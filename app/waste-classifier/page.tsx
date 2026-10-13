@@ -19,10 +19,10 @@ import {
   Recycle,
   Trash2,
   Settings,
-  LogOut,
   Bell,
   Search,
 } from "lucide-react"
+import { LogoutButton } from "@/components/logout-button"
 
 interface ClassificationResult {
   category: string
@@ -146,10 +146,7 @@ export default function WasteClassifierPage() {
               <Button variant="ghost" size="sm">
                 <Settings className="h-4 w-4" />
               </Button>
-              <Button variant="outline" size="sm">
-                <LogOut className="h-4 w-4 mr-2" />
-                Logout
-              </Button>
+              <LogoutButton />
             </div>
           </div>
         </div>

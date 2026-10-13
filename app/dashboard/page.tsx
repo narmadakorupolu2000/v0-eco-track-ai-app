@@ -15,10 +15,10 @@ import {
   Target,
   Users,
   Settings,
-  LogOut,
   Bell,
   Search,
 } from "lucide-react"
+import { LogoutButton } from "@/components/logout-button"
 
 export default function DashboardPage() {
   const [user] = useState({
@@ -82,10 +82,7 @@ export default function DashboardPage() {
               <Button variant="ghost" size="sm">
                 <Settings className="h-4 w-4" />
               </Button>
-              <Button variant="outline" size="sm">
-                <LogOut className="h-4 w-4 mr-2" />
-                Logout
-              </Button>
+              <LogoutButton />
             </div>
           </div>
         </div>
