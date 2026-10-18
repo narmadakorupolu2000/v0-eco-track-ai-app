@@ -21,10 +21,10 @@ import {
   Calendar,
   Target,
   Settings,
-  LogOut,
   Bell,
   Search,
 } from "lucide-react"
+import { LogoutButton } from "@/components/logout-button"
 
 export default function TrackingPage() {
   const [carbonData] = useState({
@@ -134,10 +134,7 @@ export default function TrackingPage() {
               <Button variant="ghost" size="sm">
                 <Settings className="h-4 w-4" />
               </Button>
-              <Button variant="outline" size="sm">
-                <LogOut className="h-4 w-4 mr-2" />
-                Logout
-              </Button>
+              <LogoutButton />
             </div>
           </div>
         </div>

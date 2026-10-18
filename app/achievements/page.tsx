@@ -19,12 +19,12 @@ import {
   MessageCircle,
   Calendar,
   Settings,
-  LogOut,
   Bell,
   Search,
   Crown,
   Medal,
 } from "lucide-react"
+import { LogoutButton } from "@/components/logout-button"
 
 export default function AchievementsPage() {
   const [userStats] = useState({
@@ -202,10 +202,7 @@ export default function AchievementsPage() {
               <Button variant="ghost" size="sm">
                 <Settings className="h-4 w-4" />
               </Button>
-              <Button variant="outline" size="sm">
-                <LogOut className="h-4 w-4 mr-2" />
-                Logout
-              </Button>
+  <LogoutButton />
             </div>
           </div>
         </div>

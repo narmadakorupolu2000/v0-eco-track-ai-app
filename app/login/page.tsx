@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Leaf, Eye, EyeOff, Mail, Lock } from "lucide-react"
+import { login } from "@/lib/api"
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
@@ -24,16 +25,10 @@ export default function LoginPage() {
     setError("")
 
     try {
-      // TODO: Implement actual authentication logic
-      console.log("Login attempt:", { email, password })
-
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-
-      // For demo purposes, redirect to dashboard
-      window.location.href = "/dashboard"
+      await login(email, password)
+      window.location.assign("/dashboard")
     } catch (err) {
-      setError("Invalid email or password. Please try again.")
+      setError(err instanceof Error ? err.message : "Invalid email or password. Please try again.")
     } finally {
       setIsLoading(false)
     }
