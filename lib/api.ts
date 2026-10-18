@@ -88,3 +88,27 @@ export async function getTracking() {
     activities: Array<{ id: string | number; type: string; activity: string; impact: number; date: string; points: number }>
   }>("/api/tracking/history")
 }
+
+export async function chatWithEcoAssistant(message: string) {
+  const data = await apiFetch<{ response?: string; message?: string; answer?: string }>("/api/chat", {
+    method: "POST",
+    body: JSON.stringify({ message, prompt: message }),
+  })
+  const response = data.response ?? data.message ?? data.answer
+  if (!response) throw new Error("The AI service returned an empty response")
+  return response
+}
+
+export async function classifyWaste(image: File) {
+  const formData = new FormData()
+  formData.append("file", image)
+  formData.append("image", image)
+  return apiFetch<{
+    category: string
+    confidence: number
+    disposal: string
+    tips: string[]
+    environmental_impact: string
+    points_earned: number
+  }>("/api/ai/classify", { method: "POST", body: formData })
+}

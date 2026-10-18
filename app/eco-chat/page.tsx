@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Leaf, Send, Bot, User, Lightbulb, Recycle, TreePine, Zap, Settings, Bell, Search } from "lucide-react"
   import { LogoutButton } from "@/components/logout-button"
+import { chatWithEcoAssistant } from "@/lib/api"
 
 interface Message {
   id: string
@@ -50,30 +51,7 @@ export default function EcoChatPage() {
   }, [messages])
 
   const generateBotResponse = async (userMessage: string): Promise<string> => {
-    // Simulate API call to Groq
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-
-    // Mock responses based on keywords
-    const lowerMessage = userMessage.toLowerCase()
-
-    if (lowerMessage.includes("carbon") || lowerMessage.includes("footprint")) {
-      return "Great question about carbon footprint! Here are some effective ways to reduce it:\n\n• Use public transportation, bike, or walk instead of driving\n• Switch to renewable energy sources\n• Reduce meat consumption and eat more plant-based meals\n• Buy local and seasonal produce\n• Minimize air travel\n• Use energy-efficient appliances\n• Reduce, reuse, and recycle\n\nWould you like specific tips for any of these areas?"
-    }
-
-    if (lowerMessage.includes("recycle") || lowerMessage.includes("plastic")) {
-      return "Recycling plastic effectively is crucial for environmental protection! Here's what you need to know:\n\n• Check the recycling number (1-7) on plastic items\n• Clean containers before recycling\n• Remove caps and labels when possible\n• Numbers 1 (PET) and 2 (HDPE) are most commonly recycled\n• Avoid putting plastic bags in regular recycling bins\n• Look for specialized drop-off points for plastic films\n\nRemember: Reduce and reuse before recycling! Would you like tips on reducing plastic use?"
-    }
-
-    if (lowerMessage.includes("compost")) {
-      return "Composting is an excellent way to reduce waste and create nutrient-rich soil! Here's how to start:\n\n• Choose a composting method (bin, tumbler, or pile)\n• Add 'greens' (nitrogen): fruit scraps, vegetables, coffee grounds\n• Add 'browns' (carbon): dry leaves, paper, cardboard\n• Maintain a 3:1 ratio of browns to greens\n• Turn regularly and keep moist but not soggy\n• Avoid meat, dairy, and oily foods\n• Compost will be ready in 3-6 months\n\nWould you like specific tips for indoor or outdoor composting?"
-    }
-
-    if (lowerMessage.includes("sustainable") || lowerMessage.includes("living")) {
-      return "Sustainable living is about making choices that meet our needs without compromising future generations! Here are key principles:\n\n• Reduce consumption and waste\n• Choose renewable and recyclable materials\n• Support local and ethical businesses\n• Conserve water and energy\n• Grow your own food when possible\n• Use eco-friendly transportation\n• Buy quality items that last longer\n• Share and repair instead of buying new\n\nWhat aspect of sustainable living interests you most?"
-    }
-
-    // Default response
-    return "That's an interesting environmental question! While I'd love to provide a detailed answer, I'm still learning about that specific topic. Here are some general eco-friendly tips:\n\n• Reduce energy consumption at home\n• Choose sustainable products\n• Support renewable energy\n• Practice the 3 R's: Reduce, Reuse, Recycle\n\nCould you rephrase your question or ask about a specific environmental topic like recycling, energy conservation, or sustainable living?"
+    return chatWithEcoAssistant(userMessage)
   }
 
   const handleSendMessage = async (messageContent?: string) => {
@@ -115,6 +93,7 @@ export default function EcoChatPage() {
   }
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault()
       handleSendMessage()

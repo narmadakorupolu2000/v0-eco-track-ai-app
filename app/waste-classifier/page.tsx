@@ -23,6 +23,7 @@ import {
   Search,
 } from "lucide-react"
 import { LogoutButton } from "@/components/logout-button"
+import { classifyWaste } from "@/lib/api"
 
 interface ClassificationResult {
   category: string
@@ -35,6 +36,7 @@ interface ClassificationResult {
 
 export default function WasteClassifierPage() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null)
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [isClassifying, setIsClassifying] = useState(false)
   const [result, setResult] = useState<ClassificationResult | null>(null)
   const [error, setError] = useState("")
@@ -51,6 +53,7 @@ export default function WasteClassifierPage() {
       const reader = new FileReader()
       reader.onload = (e) => {
         setSelectedImage(e.target?.result as string)
+        setSelectedFile(file)
         setError("")
         setResult(null)
       }
@@ -59,31 +62,14 @@ export default function WasteClassifierPage() {
   }
 
   const handleClassify = async () => {
-    if (!selectedImage) return
+    if (!selectedFile) return
 
     setIsClassifying(true)
     setError("")
 
     try {
-      // Simulate AI classification - in real app, this would call the AI API
-      await new Promise((resolve) => setTimeout(resolve, 2000))
-
-      // Mock classification result
-      const mockResult: ClassificationResult = {
-        category: "Plastic Bottle (PET #1)",
-        confidence: 94.5,
-        disposal: "Recyclable - Place in recycling bin",
-        tips: [
-          "Remove cap and label if possible",
-          "Rinse out any remaining liquid",
-          "Crush to save space in recycling bin",
-          "Check local recycling guidelines for PET plastics",
-        ],
-        environmental_impact: "Recycling this bottle saves 0.2kg of CO2 emissions",
-        points_earned: 15,
-      }
-
-      setResult(mockResult)
+      const classification = await classifyWaste(selectedFile)
+      setResult(classification)
     } catch (err) {
       setError("Classification failed. Please try again.")
     } finally {
@@ -93,6 +79,7 @@ export default function WasteClassifierPage() {
 
   const handleReset = () => {
     setSelectedImage(null)
+    setSelectedFile(null)
     setResult(null)
     setError("")
     if (fileInputRef.current) {
@@ -334,55 +321,9 @@ export default function WasteClassifierPage() {
               <CardDescription>Your latest waste classification history.</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between p-4 border rounded-lg">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
-                      <Recycle className="h-6 w-6 text-green-600" />
-                    </div>
-                    <div>
-                      <p className="font-medium">Aluminum Can</p>
-                      <p className="text-sm text-gray-500">2 hours ago</p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <Badge variant="secondary">Recyclable</Badge>
-                    <p className="text-sm text-gray-500 mt-1">+20 points</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between p-4 border rounded-lg">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-red-100 dark:bg-red-900 rounded-lg flex items-center justify-center">
-                      <Trash2 className="h-6 w-6 text-red-600" />
-                    </div>
-                    <div>
-                      <p className="font-medium">Food Waste</p>
-                      <p className="text-sm text-gray-500">1 day ago</p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <Badge variant="secondary">Compostable</Badge>
-                    <p className="text-sm text-gray-500 mt-1">+10 points</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between p-4 border rounded-lg">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
-                      <Recycle className="h-6 w-6 text-blue-600" />
-                    </div>
-                    <div>
-                      <p className="font-medium">Glass Bottle</p>
-                      <p className="text-sm text-gray-500">2 days ago</p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <Badge variant="secondary">Recyclable</Badge>
-                    <p className="text-sm text-gray-500 mt-1">+15 points</p>
-                  </div>
-                </div>
-              </div>
+              <p className="text-sm text-muted-foreground">
+                Classification history is loaded from your account after a successful AI classification.
+              </p>
             </CardContent>
           </Card>
         </div>
