@@ -29,20 +29,30 @@ async function getApiError(response: Response, fallback: string) {
   return body.trim().startsWith("<") ? fallback : body.trim() || fallback
 }
 
+function getStoredAuthToken() {
+  if (typeof window === "undefined") return null
+  const token = window.localStorage.getItem("auth_token")?.trim()
+  return token || null
+}
+
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const token = typeof window !== "undefined" ? window.localStorage.getItem("auth_token") : null
+  const token = getStoredAuthToken()
   const isPublicAuthRoute = path === "/api/auth/register"
   if (!token && !isPublicAuthRoute) {
     throw new Error("Login required. Please sign in before continuing.")
   }
 
+  const headers = new Headers(options.headers)
+  if (!(options.body instanceof FormData) && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json")
+  }
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`)
+  }
+
   const response = await fetch(apiUrl(path), {
     ...options,
-    headers: {
-      ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options.headers,
-    },
+    headers,
   })
 
   if (!response.ok) {
