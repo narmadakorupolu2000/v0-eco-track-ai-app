@@ -1,7 +1,11 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL
+const API_URL = (
+  process.env.NEXT_PUBLIC_BACKEND_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://eco-track-ai.onrender.com"
+).replace(/\/$/, "")
 
-if (!API_URL) {
-  console.warn("[v0] NEXT_PUBLIC_API_URL is not configured")
+if (!process.env.NEXT_PUBLIC_BACKEND_URL && !process.env.NEXT_PUBLIC_API_URL) {
+  console.warn("[v0] No public backend URL is configured; using the EcoTrack production API")
 }
 
 export function apiUrl(path: string) {
@@ -25,18 +29,39 @@ async function getApiError(response: Response, fallback: string) {
   return body.trim().startsWith("<") ? fallback : body.trim() || fallback
 }
 
+function getStoredAuthToken() {
+  if (typeof window === "undefined") return null
+  const token = window.localStorage.getItem("auth_token")?.trim()
+  return token || null
+}
+
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const token = typeof window !== "undefined" ? window.sessionStorage.getItem("eco_track_access_token") : null
+  const token = getStoredAuthToken()
+  const isPublicAuthRoute = path === "/api/auth/register"
+  if (!token && !isPublicAuthRoute) {
+    throw new Error("Login required. Please sign in before continuing.")
+  }
+
+  const headers = new Headers(options.headers)
+  if (!(options.body instanceof FormData) && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json")
+  }
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`)
+  }
+
   const response = await fetch(apiUrl(path), {
     ...options,
-    headers: {
-      ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options.headers,
-    },
+    headers,
   })
 
   if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      if (typeof window !== "undefined") {
+        window.localStorage.removeItem("auth_token")
+      }
+      throw new Error("Login required. Please sign in again.")
+    }
     throw new Error(await getApiError(response, `Request failed with status ${response.status}`))
   }
 
@@ -45,7 +70,13 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
 }
 
 export async function login(email: string, password: string) {
-  const body = new URLSearchParams({ email, password })
+  if (typeof window !== "undefined") {
+    window.localStorage.removeItem("auth_token")
+  }
+
+  // FastAPI's OAuth2PasswordRequestForm reads the credential from `username`.
+  // Send the email as username while retaining email for backends that accept it.
+  const body = new URLSearchParams({ username: email, email, password })
   const response = await fetch(apiUrl("/api/auth/token"), {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -59,7 +90,7 @@ export async function login(email: string, password: string) {
   const data = (await response.json()) as { access_token?: string; token?: string }
   const token = data.access_token ?? data.token
   if (!token) throw new Error("The backend did not return an access token")
-  window.sessionStorage.setItem("eco_track_access_token", token)
+  window.localStorage.setItem("auth_token", token)
   return data
 }
 
@@ -69,17 +100,63 @@ export async function register(input: { email: string; username: string; full_na
 
 export function logout() {
   if (typeof window !== "undefined") {
-    window.sessionStorage.removeItem("eco_track_access_token")
+    window.localStorage.removeItem("auth_token")
     window.location.assign("/login")
   }
 }
 
 export async function getDashboard() {
-  return apiFetch<{
-    user: { name: string; email: string; points: number; level: string; streak: number }
-    stats: { carbonSaved: number; itemsClassified: number; weeklyGoal: number; weeklyProgress: number }
+  const payload = await apiFetch<{
+    user?: { name?: string; full_name?: string | null; username?: string; email: string; points?: number }
+    stats?: {
+      carbonSaved?: number
+      carbon_saved?: number
+      itemsClassified?: number
+      items_classified?: number
+      weeklyGoal?: number
+      weekly_goal?: number
+      weeklyProgress?: number
+      weekly_progress?: number
+      level?: string
+      streak?: number
+      streak_days?: number
+      total_points?: number
+    }
     recentActivity?: Array<{ activity: string; time: string; points: number }>
+    recent_activities?: Array<{
+      description: string
+      activity_type: string
+      points_earned: number
+      timestamp?: string
+    }>
   }>("/api/user/dashboard")
+
+  const user = payload.user ?? { email: "", username: "" }
+  const stats = payload.stats ?? {}
+  const activities = payload.recent_activities ?? []
+
+  return {
+    user: {
+      name: user.full_name?.trim() || user.name?.trim() || user.username?.trim() || user.email,
+      email: user.email,
+      points: stats.total_points ?? user.points ?? 0,
+      level: stats.level ?? "Eco Beginner",
+      streak: stats.streak_days ?? stats.streak ?? 0,
+    },
+    stats: {
+      carbonSaved: stats.carbon_saved ?? stats.carbonSaved ?? 0,
+      itemsClassified: stats.items_classified ?? stats.itemsClassified ?? 0,
+      weeklyGoal: stats.weekly_goal ?? stats.weeklyGoal ?? 100,
+      weeklyProgress: stats.weekly_progress ?? stats.weeklyProgress ?? 0,
+    },
+    recentActivity:
+      payload.recentActivity ??
+      activities.map((activity) => ({
+        activity: activity.description || activity.activity_type,
+        time: activity.timestamp ? new Date(activity.timestamp).toLocaleDateString() : "Recently",
+        points: activity.points_earned,
+      })),
+  }
 }
 
 export async function getTracking() {
@@ -92,7 +169,7 @@ export async function getTracking() {
 export async function chatWithEcoAssistant(message: string) {
   const data = await apiFetch<{ response?: string; message?: string; answer?: string }>("/api/chat", {
     method: "POST",
-    body: JSON.stringify({ message, prompt: message }),
+    body: JSON.stringify({ message }),
   })
   const response = data.response ?? data.message ?? data.answer
   if (!response) throw new Error("The AI service returned an empty response")
@@ -102,7 +179,6 @@ export async function chatWithEcoAssistant(message: string) {
 export async function classifyWaste(image: File) {
   const formData = new FormData()
   formData.append("file", image)
-  formData.append("image", image)
   return apiFetch<{
     category: string
     confidence: number
@@ -110,5 +186,5 @@ export async function classifyWaste(image: File) {
     tips: string[]
     environmental_impact: string
     points_earned: number
-  }>("/api/ai/classify", { method: "POST", body: formData })
+  }>("/api/classify", { method: "POST", body: formData })
 }

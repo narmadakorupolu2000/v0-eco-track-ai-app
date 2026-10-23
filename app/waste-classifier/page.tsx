@@ -71,7 +71,7 @@ export default function WasteClassifierPage() {
       const classification = await classifyWaste(selectedFile)
       setResult(classification)
     } catch (err) {
-      setError("Classification failed. Please try again.")
+      setError(err instanceof Error ? err.message : "Classification failed. Please try again.")
     } finally {
       setIsClassifying(false)
     }
