@@ -1,7 +1,7 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || "https://eco-track-ai.onrender.com").replace(/\/$/, "")
 
-if (!API_URL) {
-  console.warn("[v0] NEXT_PUBLIC_API_URL is not configured")
+if (!process.env.NEXT_PUBLIC_API_URL) {
+  console.warn("[v0] NEXT_PUBLIC_API_URL is not configured; using the EcoTrack production API")
 }
 
 export function apiUrl(path: string) {
