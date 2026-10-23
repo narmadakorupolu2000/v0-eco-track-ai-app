@@ -39,6 +39,7 @@ export default function DashboardPage() {
   }
 
   const { user, stats } = dashboard
+  const recentActivity = dashboard.recentActivity ?? []
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-green-950 dark:to-blue-950">
@@ -201,30 +202,20 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium">Classified plastic bottle</p>
-                    <p className="text-xs text-gray-500">2 hours ago</p>
-                  </div>
-                  <Badge variant="secondary">+10 pts</Badge>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium">Completed daily challenge</p>
-                    <p className="text-xs text-gray-500">1 day ago</p>
-                  </div>
-                  <Badge variant="secondary">+25 pts</Badge>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium">Used EcoChat for recycling tips</p>
-                    <p className="text-xs text-gray-500">2 days ago</p>
-                  </div>
-                  <Badge variant="secondary">+5 pts</Badge>
-                </div>
+                {recentActivity.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No activity recorded yet.</p>
+                ) : (
+                  recentActivity.map((item, index) => (
+                    <div key={`${item.activity}-${index}`} className="flex items-center gap-3">
+                      <div className="h-2 w-2 rounded-full bg-green-500" />
+                      <div className="flex-1">
+                        <p className="text-sm font-medium">{item.activity}</p>
+                        <p className="text-xs text-gray-500">{item.time}</p>
+                      </div>
+                      <Badge variant="secondary">+{item.points} pts</Badge>
+                    </div>
+                  ))
+                )}
               </div>
             </CardContent>
           </Card>

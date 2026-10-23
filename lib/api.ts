@@ -96,11 +96,57 @@ export function logout() {
 }
 
 export async function getDashboard() {
-  return apiFetch<{
-    user: { name: string; email: string; points: number; level: string; streak: number }
-    stats: { carbonSaved: number; itemsClassified: number; weeklyGoal: number; weeklyProgress: number }
+  const payload = await apiFetch<{
+    user?: { name?: string; full_name?: string | null; username?: string; email: string; points?: number }
+    stats?: {
+      carbonSaved?: number
+      carbon_saved?: number
+      itemsClassified?: number
+      items_classified?: number
+      weeklyGoal?: number
+      weekly_goal?: number
+      weeklyProgress?: number
+      weekly_progress?: number
+      level?: string
+      streak?: number
+      streak_days?: number
+      total_points?: number
+    }
     recentActivity?: Array<{ activity: string; time: string; points: number }>
+    recent_activities?: Array<{
+      description: string
+      activity_type: string
+      points_earned: number
+      timestamp?: string
+    }>
   }>("/api/user/dashboard")
+
+  const user = payload.user ?? { email: "", username: "" }
+  const stats = payload.stats ?? {}
+  const activities = payload.recent_activities ?? []
+
+  return {
+    user: {
+      name: user.full_name?.trim() || user.name?.trim() || user.username?.trim() || user.email,
+      email: user.email,
+      points: stats.total_points ?? user.points ?? 0,
+      level: stats.level ?? "Eco Beginner",
+      streak: stats.streak_days ?? stats.streak ?? 0,
+    },
+    stats: {
+      carbonSaved: stats.carbon_saved ?? stats.carbonSaved ?? 0,
+      itemsClassified: stats.items_classified ?? stats.itemsClassified ?? 0,
+      weeklyGoal: stats.weekly_goal ?? stats.weeklyGoal ?? 100,
+      weeklyProgress: stats.weekly_progress ?? stats.weeklyProgress ?? 0,
+    },
+    recentActivity:
+      payload.recentActivity ??
+      activities.map((activity) => ({
+        activity: activity.description || activity.activity_type,
+        time: activity.timestamp ? new Date(activity.timestamp).toLocaleDateString() : "Recently",
+        points: activity.points_earned,
+      })),
+  }
 }
 
 export async function getTracking() {
