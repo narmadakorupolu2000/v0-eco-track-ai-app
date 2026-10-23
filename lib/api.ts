@@ -26,7 +26,12 @@ async function getApiError(response: Response, fallback: string) {
 }
 
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const token = typeof window !== "undefined" ? window.sessionStorage.getItem("eco_track_access_token") : null
+  const token = typeof window !== "undefined" ? window.localStorage.getItem("auth_token") : null
+  const isPublicAuthRoute = path === "/api/auth/register"
+  if (!token && !isPublicAuthRoute) {
+    throw new Error("Login required. Please sign in before continuing.")
+  }
+
   const response = await fetch(apiUrl(path), {
     ...options,
     headers: {
@@ -37,6 +42,12 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   })
 
   if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      if (typeof window !== "undefined") {
+        window.localStorage.removeItem("auth_token")
+      }
+      throw new Error("Login required. Please sign in again.")
+    }
     throw new Error(await getApiError(response, `Request failed with status ${response.status}`))
   }
 
@@ -59,7 +70,7 @@ export async function login(email: string, password: string) {
   const data = (await response.json()) as { access_token?: string; token?: string }
   const token = data.access_token ?? data.token
   if (!token) throw new Error("The backend did not return an access token")
-  window.sessionStorage.setItem("eco_track_access_token", token)
+  window.localStorage.setItem("auth_token", token)
   return data
 }
 
@@ -69,7 +80,7 @@ export async function register(input: { email: string; username: string; full_na
 
 export function logout() {
   if (typeof window !== "undefined") {
-    window.sessionStorage.removeItem("eco_track_access_token")
+    window.localStorage.removeItem("auth_token")
     window.location.assign("/login")
   }
 }
@@ -92,7 +103,7 @@ export async function getTracking() {
 export async function chatWithEcoAssistant(message: string) {
   const data = await apiFetch<{ response?: string; message?: string; answer?: string }>("/api/chat", {
     method: "POST",
-    body: JSON.stringify({ message, prompt: message }),
+    body: JSON.stringify({ message }),
   })
   const response = data.response ?? data.message ?? data.answer
   if (!response) throw new Error("The AI service returned an empty response")
@@ -102,7 +113,6 @@ export async function chatWithEcoAssistant(message: string) {
 export async function classifyWaste(image: File) {
   const formData = new FormData()
   formData.append("file", image)
-  formData.append("image", image)
   return apiFetch<{
     category: string
     confidence: number
