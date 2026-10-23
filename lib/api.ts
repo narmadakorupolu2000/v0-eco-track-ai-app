@@ -1,7 +1,11 @@
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || "https://eco-track-ai.onrender.com").replace(/\/$/, "")
+const API_URL = (
+  process.env.NEXT_PUBLIC_BACKEND_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://eco-track-ai.onrender.com"
+).replace(/\/$/, "")
 
-if (!process.env.NEXT_PUBLIC_API_URL) {
-  console.warn("[v0] NEXT_PUBLIC_API_URL is not configured; using the EcoTrack production API")
+if (!process.env.NEXT_PUBLIC_BACKEND_URL && !process.env.NEXT_PUBLIC_API_URL) {
+  console.warn("[v0] No public backend URL is configured; using the EcoTrack production API")
 }
 
 export function apiUrl(path: string) {
@@ -56,6 +60,10 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
 }
 
 export async function login(email: string, password: string) {
+  if (typeof window !== "undefined") {
+    window.localStorage.removeItem("auth_token")
+  }
+
   const body = new URLSearchParams({ email, password })
   const response = await fetch(apiUrl("/api/auth/token"), {
     method: "POST",
