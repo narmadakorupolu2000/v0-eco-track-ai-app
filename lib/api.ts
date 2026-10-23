@@ -110,5 +110,5 @@ export async function classifyWaste(image: File) {
     tips: string[]
     environmental_impact: string
     points_earned: number
-  }>("/api/ai/classify", { method: "POST", body: formData })
+  }>("/api/classify", { method: "POST", body: formData })
 }
