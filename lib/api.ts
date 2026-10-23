@@ -64,7 +64,9 @@ export async function login(email: string, password: string) {
     window.localStorage.removeItem("auth_token")
   }
 
-  const body = new URLSearchParams({ email, password })
+  // FastAPI's OAuth2PasswordRequestForm reads the credential from `username`.
+  // Send the email as username while retaining email for backends that accept it.
+  const body = new URLSearchParams({ username: email, email, password })
   const response = await fetch(apiUrl("/api/auth/token"), {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
