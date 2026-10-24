@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -25,37 +25,68 @@ import {
   Search,
 } from "lucide-react"
 import { LogoutButton } from "@/components/logout-button"
+import { createGoal, getTracking, logTrackingActivity } from "@/lib/api"
 
 export default function TrackingPage() {
-  const [carbonData] = useState({
-    totalFootprint: 2.4,
-    monthlyGoal: 3.0,
-    weeklyFootprint: 0.6,
-    categories: {
-      transportation: 1.2,
-      energy: 0.8,
-      food: 0.3,
-      waste: 0.1,
-    },
+  const [carbonData, setCarbonData] = useState({
+    totalFootprint: 0,
+    monthlyGoal: 0,
+    weeklyFootprint: 0,
+    categories: { transportation: 0, energy: 0, food: 0, waste: 0 },
   })
+  const [activities, setActivities] = useState<Array<{ id: string | number; type: string; activity: string; impact: number; date: string; points: number }>>([])
+  const [goals, setGoals] = useState<unknown>(null)
+  const [insights, setInsights] = useState<unknown>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
 
-  const [activities] = useState([
-    { id: 1, type: "transportation", activity: "Bike to work", impact: -0.5, date: "2024-01-15", points: 20 },
-    { id: 2, type: "energy", activity: "Used LED bulbs", impact: -0.2, date: "2024-01-14", points: 15 },
-    { id: 3, type: "food", activity: "Plant-based meal", impact: -0.3, date: "2024-01-14", points: 10 },
-    { id: 4, type: "waste", activity: "Recycled plastic", impact: -0.1, date: "2024-01-13", points: 5 },
-  ])
+  useEffect(() => {
+    getTracking()
+      .then((data) => {
+        setCarbonData(data.carbonData)
+        setActivities(data.activities)
+        setGoals(data.goals)
+        setInsights(data.insights)
+      })
+      .catch((err) => setError(err instanceof Error ? err.message : "Unable to load your tracking data"))
+      .finally(() => setLoading(false))
+  }, [])
 
-  const [newActivity, setNewActivity] = useState({
-    type: "",
-    activity: "",
-    impact: "",
-  })
+  const [newActivity, setNewActivity] = useState({ type: "", activity: "", impact: "" })
+  const [goalType, setGoalType] = useState<"weekly" | "monthly">("monthly")
+  const [goalTarget, setGoalTarget] = useState("")
+  const [goalDeadline, setGoalDeadline] = useState("")
 
-  const handleAddActivity = () => {
-    // TODO: Implement activity logging
-    console.log("Adding activity:", newActivity)
-    setNewActivity({ type: "", activity: "", impact: "" })
+  const handleCreateGoal = async () => {
+    if (!goalTarget) return
+    try {
+      const saved = await createGoal({ goal_type: goalType, target_carbon_kg: Number(goalTarget), deadline: goalDeadline || undefined })
+      setGoals(saved)
+      setCarbonData((current) => ({ ...current, monthlyGoal: Number(goalTarget) }))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to create goal")
+    }
+  }
+
+  const handleAddActivity = async () => {
+    if (!newActivity.type || !newActivity.activity) return
+    try {
+      await logTrackingActivity({
+        activity_type: newActivity.type,
+        description: newActivity.activity,
+        carbon_impact: Number(newActivity.impact || 0),
+        is_positive: Number(newActivity.impact || 0) <= 0,
+      })
+      const refreshed = await getTracking()
+      setCarbonData(refreshed.carbonData)
+      setActivities(refreshed.activities)
+      setGoals(refreshed.goals)
+      setInsights(refreshed.insights)
+      setNewActivity({ type: "", activity: "", impact: "" })
+      setError("")
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to log activity")
+    }
   }
 
   const getCategoryIcon = (category: string) => {
@@ -71,6 +102,11 @@ export default function TrackingPage() {
       default:
         return <TrendingUp className="h-4 w-4" />
     }
+  }
+
+  const categoryPercent = (value: number) => {
+    const total = Object.values(carbonData.categories).reduce((sum, item) => sum + Math.abs(item), 0)
+    return total ? Math.round((Math.abs(value) / total) * 100) : 0
   }
 
   const getCategoryColor = (category: string) => {
@@ -146,6 +182,8 @@ export default function TrackingPage() {
           {/* Header */}
           <div className="mb-8">
             <h2 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">Carbon Footprint Tracking</h2>
+            {loading && <p className="mt-3 text-sm text-muted-foreground">Loading your personal tracking data...</p>}
+            {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
             <p className="text-xl text-gray-600 dark:text-gray-300">
               Monitor your environmental impact and track progress toward your sustainability goals.
             </p>
@@ -360,33 +398,12 @@ export default function TrackingPage() {
                     </CardTitle>
                     <CardDescription>Track your progress toward sustainability targets.</CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-6">
-                    <div>
-                      <div className="flex justify-between items-center mb-2">
-                        <span className="font-medium">Monthly Carbon Reduction</span>
-                        <span className="text-sm text-gray-500">80% complete</span>
-                      </div>
-                      <Progress value={80} />
-                      <p className="text-xs text-gray-500 mt-1">Target: Reduce by 20% from last month</p>
-                    </div>
-
-                    <div>
-                      <div className="flex justify-between items-center mb-2">
-                        <span className="font-medium">Weekly Eco Activities</span>
-                        <span className="text-sm text-gray-500">60% complete</span>
-                      </div>
-                      <Progress value={60} />
-                      <p className="text-xs text-gray-500 mt-1">Target: Log 10 activities this week</p>
-                    </div>
-
-                    <div>
-                      <div className="flex justify-between items-center mb-2">
-                        <span className="font-medium">Transportation Goal</span>
-                        <span className="text-sm text-gray-500">90% complete</span>
-                      </div>
-                      <Progress value={90} />
-                      <p className="text-xs text-gray-500 mt-1">Target: Use sustainable transport 5 days/week</p>
-                    </div>
+                  <CardContent>
+                    {goals ? (
+                      <pre className="whitespace-pre-wrap rounded-lg border bg-muted/30 p-4 text-sm text-muted-foreground">{JSON.stringify(goals, null, 2)}</pre>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">No active goals yet.</p>
+                    )}
                   </CardContent>
                 </Card>
 
@@ -398,7 +415,7 @@ export default function TrackingPage() {
                   <CardContent className="space-y-4">
                     <div className="space-y-2">
                       <Label htmlFor="goalType">Goal Type</Label>
-                      <Select>
+                      <Select value={goalType} onValueChange={(value: "weekly" | "monthly") => setGoalType(value)}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select goal type" />
                         </SelectTrigger>
@@ -413,15 +430,15 @@ export default function TrackingPage() {
 
                     <div className="space-y-2">
                       <Label htmlFor="goalTarget">Target</Label>
-                      <Input id="goalTarget" placeholder="e.g., Reduce carbon by 25%" />
+                      <Input id="goalTarget" type="number" placeholder="Target carbon in kg" value={goalTarget} onChange={(event) => setGoalTarget(event.target.value)} />
                     </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="goalDeadline">Deadline</Label>
-                      <Input id="goalDeadline" type="date" />
+                      <Input id="goalDeadline" type="date" value={goalDeadline} onChange={(event) => setGoalDeadline(event.target.value)} />
                     </div>
 
-                    <Button className="w-full bg-green-600 hover:bg-green-700">
+                    <Button onClick={handleCreateGoal} className="w-full bg-green-600 hover:bg-green-700">
                       <Target className="h-4 w-4 mr-2" />
                       Create Goal
                     </Button>
@@ -450,9 +467,9 @@ export default function TrackingPage() {
                         </div>
                         <div className="flex items-center gap-2">
                           <div className="w-24">
-                            <Progress value={50} />
+                            <Progress value={categoryPercent(carbonData.categories.transportation)} />
                           </div>
-                          <span className="text-sm font-medium">50%</span>
+                          <span className="text-sm font-medium">{categoryPercent(carbonData.categories.transportation)}%</span>
                         </div>
                       </div>
 
@@ -463,9 +480,9 @@ export default function TrackingPage() {
                         </div>
                         <div className="flex items-center gap-2">
                           <div className="w-24">
-                            <Progress value={33} />
+                            <Progress value={categoryPercent(carbonData.categories.energy)} />
                           </div>
-                          <span className="text-sm font-medium">33%</span>
+                          <span className="text-sm font-medium">{categoryPercent(carbonData.categories.energy)}%</span>
                         </div>
                       </div>
 
@@ -476,9 +493,9 @@ export default function TrackingPage() {
                         </div>
                         <div className="flex items-center gap-2">
                           <div className="w-24">
-                            <Progress value={13} />
+                            <Progress value={categoryPercent(carbonData.categories.food)} />
                           </div>
-                          <span className="text-sm font-medium">13%</span>
+                          <span className="text-sm font-medium">{categoryPercent(carbonData.categories.food)}%</span>
                         </div>
                       </div>
 
@@ -489,9 +506,9 @@ export default function TrackingPage() {
                         </div>
                         <div className="flex items-center gap-2">
                           <div className="w-24">
-                            <Progress value={4} />
+                            <Progress value={categoryPercent(carbonData.categories.waste)} />
                           </div>
-                          <span className="text-sm font-medium">4%</span>
+                          <span className="text-sm font-medium">{categoryPercent(carbonData.categories.waste)}%</span>
                         </div>
                       </div>
                     </div>
@@ -504,37 +521,12 @@ export default function TrackingPage() {
                     <CardDescription>AI-powered suggestions to reduce your carbon footprint.</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <div className="space-y-4">
-                      <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Car className="h-4 w-4 text-blue-600" />
-                          <h4 className="font-semibold text-blue-800 dark:text-blue-400">Transportation</h4>
-                        </div>
-                        <p className="text-sm text-blue-700 dark:text-blue-300">
-                          Consider using public transport or biking 2 more days per week to reduce your footprint by
-                          15%.
-                        </p>
-                      </div>
-
-                      <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Zap className="h-4 w-4 text-yellow-600" />
-                          <h4 className="font-semibold text-yellow-800 dark:text-yellow-400">Energy</h4>
-                        </div>
-                        <p className="text-sm text-yellow-700 dark:text-yellow-300">
-                          Switch to LED bulbs and unplug devices when not in use to save 0.3 tons CO2 monthly.
-                        </p>
-                      </div>
-
-                      <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Utensils className="h-4 w-4 text-green-600" />
-                          <h4 className="font-semibold text-green-800 dark:text-green-400">Food</h4>
-                        </div>
-                        <p className="text-sm text-green-700 dark:text-green-300">
-                          Try having 2 plant-based meals per week to reduce your food-related emissions by 20%.
-                        </p>
-                      </div>
+                    <div className="rounded-lg border bg-muted/30 p-4">
+                      {insights ? (
+                        <pre className="whitespace-pre-wrap text-sm text-muted-foreground">{JSON.stringify(insights, null, 2)}</pre>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">No personalized insights have been recorded yet.</p>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
