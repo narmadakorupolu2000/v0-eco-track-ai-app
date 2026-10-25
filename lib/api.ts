@@ -1,8 +1,13 @@
-const API_URL = (
+function normalizeApiUrl(value: string) {
+  const trimmed = value.trim().replace(/\/$/, "")
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+}
+
+const API_URL = normalizeApiUrl(
   process.env.NEXT_PUBLIC_BACKEND_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  "https://eco-track-ai.onrender.com"
-).replace(/\/$/, "")
+    process.env.NEXT_PUBLIC_API_URL ||
+    "eco-track-ai.onrender.com",
+)
 
 if (!process.env.NEXT_PUBLIC_BACKEND_URL && !process.env.NEXT_PUBLIC_API_URL) {
   console.warn("[v0] No public backend URL is configured; using the EcoTrack production API")
