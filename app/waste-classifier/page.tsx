@@ -2,7 +2,8 @@
 
 import type React from "react"
 
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect } from "react"
+import { classifyWaste, apiFetch } from "@/lib/api"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -41,6 +42,38 @@ export default function WasteClassifierPage() {
   const [result, setResult] = useState<ClassificationResult | null>(null)
   const [error, setError] = useState("")
   const fileInputRef = useRef<HTMLInputElement>(null)
+  interface ClassificationHistoryItem {
+  id: string
+  classification: string
+  confidence: number
+  recommendations?: string
+  date: string
+  image_url?: string
+}
+
+const [history, setHistory] = useState<ClassificationHistoryItem[]>([])
+const [isHistoryLoading, setIsHistoryLoading] = useState(true)
+const [historyError, setHistoryError] = useState("")
+
+const loadHistory = async () => {
+  setIsHistoryLoading(true)
+  setHistoryError("")
+
+  try {
+    const data = await apiFetch<ClassificationHistoryItem[]>("/api/history")
+    setHistory(Array.isArray(data) ? data : [])
+  } catch (err) {
+    setHistoryError(
+      err instanceof Error ? err.message : "Unable to load classification history.",
+    )
+  } finally {
+    setIsHistoryLoading(false)
+  }
+}
+
+useEffect(() => {
+  void loadHistory()
+}, [])
 
   const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -69,7 +102,8 @@ export default function WasteClassifierPage() {
 
     try {
       const classification = await classifyWaste(selectedFile)
-      setResult(classification)
+       setResult(classification)
+        await loadHistory()
     } catch (err) {
       setError(err instanceof Error ? err.message : "Classification failed. Please try again.")
     } finally {
@@ -314,20 +348,71 @@ export default function WasteClassifierPage() {
             </Card>
           </div>
 
-          {/* Recent Classifications */}
+                    {/* Recent Classifications */}
           <Card className="mt-8">
             <CardHeader>
               <CardTitle>Recent Classifications</CardTitle>
-              <CardDescription>Your latest waste classification history.</CardDescription>
+              <CardDescription>
+                Your latest waste classification history.
+              </CardDescription>
             </CardHeader>
+
             <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Classification history is loaded from your account after a successful AI classification.
-              </p>
+              {isHistoryLoading ? (
+                <p className="text-sm text-muted-foreground">
+                  Loading classification history...
+                </p>
+              ) : historyError ? (
+                <div className="space-y-3">
+                  <p className="text-sm text-red-600">{historyError}</p>
+                  <Button variant="outline" size="sm" onClick={() => void loadHistory()}>
+                    Try Again
+                  </Button>
+                </div>
+              ) : history.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No classifications found. Classify an item to see it here.
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {history.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center"
+                    >
+                      {item.image_url && (
+                        <img
+                          src={item.image_url}
+                          alt={item.classification}
+                          className="h-20 w-20 rounded-md object-cover"
+                        />
+                      )}
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-semibold">
+                            {item.classification}
+                          </h3>
+                          <Badge variant="secondary">
+                            {item.confidence}% confident
+                          </Badge>
+                        </div>
+
+                        {item.recommendations && (
+                          <p className="mt-1 text-sm text-muted-foreground">
+                            {item.recommendations}
+                          </p>
+                        )}
+
+                        <p className="mt-2 text-xs text-muted-foreground">
+                          {item.date
+                            ? new Date(item.date).toLocaleString()
+                            : "Date unavailable"}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
-        </div>
-      </main>
-    </div>
-  )
-}
