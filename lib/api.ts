@@ -31,7 +31,16 @@ async function getApiError(response: Response, fallback: string) {
 
 function getStoredAuthToken() {
   if (typeof window === "undefined") return null
-  const token = window.localStorage.getItem("auth_token")?.trim()
+
+  const rawToken =
+    window.localStorage.getItem("auth_token") ||
+    window.sessionStorage.getItem("auth_token") ||
+    window.sessionStorage.getItem("eco_track_access_token")
+
+  const token = rawToken?.trim().replace(/^Bearer\s+/i, "")
+  if (token && !window.localStorage.getItem("auth_token")) {
+    window.localStorage.setItem("auth_token", token)
+  }
   return token || null
 }
 
@@ -88,9 +97,10 @@ export async function login(email: string, password: string) {
   }
 
   const data = (await response.json()) as { access_token?: string; token?: string }
-  const token = data.access_token ?? data.token
+  const token = (data.access_token ?? data.token)?.trim().replace(/^Bearer\s+/i, "")
   if (!token) throw new Error("The backend did not return an access token")
   window.localStorage.setItem("auth_token", token)
+  window.sessionStorage.setItem("auth_token", token)
   return data
 }
 
@@ -160,10 +170,61 @@ export async function getDashboard() {
 }
 
 export async function getTracking() {
-  return apiFetch<{
-    carbonData: { totalFootprint: number; monthlyGoal: number; weeklyFootprint: number; categories: Record<string, number> }
-    activities: Array<{ id: string | number; type: string; activity: string; impact: number; date: string; points: number }>
-  }>("/api/tracking/history")
+  const [history, monthly, transportation, energy, foodWaste, goals, insights] = await Promise.all([
+    apiFetch<unknown>("/api/tracking/history"),
+    apiFetch<unknown>("/api/carbon/monthly"),
+    apiFetch<unknown>("/api/carbon/transportation"),
+    apiFetch<unknown>("/api/carbon/energy"),
+    apiFetch<unknown>("/api/carbon/food-waste"),
+    apiFetch<unknown>("/api/user/goals"),
+    apiFetch<unknown>("/api/user/insights"),
+  ])
+
+  const readNumber = (value: unknown, keys: string[]) => {
+    if (typeof value === "number") return value
+    if (!value || typeof value !== "object") return 0
+    const record = value as Record<string, unknown>
+    for (const key of keys) if (typeof record[key] === "number") return record[key] as number
+    return 0
+  }
+  const historyItems = Array.isArray(history)
+    ? history
+    : ((history as Record<string, unknown>)?.activities ?? (history as Record<string, unknown>)?.items ?? [])
+
+  return {
+    carbonData: {
+      totalFootprint: readNumber(monthly, ["total", "total_carbon", "carbon_kg", "value"]),
+      monthlyGoal: readNumber(goals, ["target_carbon_kg", "monthly_goal", "target"]) || 0,
+      weeklyFootprint: readNumber(monthly, ["weekly", "weekly_carbon"]),
+      categories: {
+        transportation: readNumber(transportation, ["carbon", "carbon_kg", "total", "value"]),
+        energy: readNumber(energy, ["carbon", "carbon_kg", "total", "value"]),
+        food: readNumber(foodWaste, ["food", "food_carbon", "carbon_food"]),
+        waste: readNumber(foodWaste, ["waste", "waste_carbon", "carbon_waste"]),
+      },
+    },
+    activities: (Array.isArray(historyItems) ? historyItems : []).map((item, index) => {
+      const row = (item ?? {}) as Record<string, unknown>
+      return {
+        id: String(row.id ?? row._id ?? index),
+        type: String(row.activity_type ?? row.type ?? "general"),
+        activity: String(row.description ?? row.activity ?? row.sub_type ?? "Activity"),
+        impact: Number(row.carbon_impact ?? row.impact ?? row.carbon_saved ?? 0),
+        date: String(row.timestamp ?? row.date ?? ""),
+        points: Number(row.points_earned ?? row.points ?? 0),
+      }
+    }),
+    goals,
+    insights,
+  }
+}
+
+export async function logTrackingActivity(input: Record<string, unknown>) {
+  return apiFetch("/api/tracking/log", { method: "POST", body: JSON.stringify(input) })
+}
+
+export async function createGoal(input: { goal_type: "weekly" | "monthly"; target_carbon_kg: number; deadline?: string }) {
+  return apiFetch("/api/user/goals", { method: "POST", body: JSON.stringify(input) })
 }
 
 export async function chatWithEcoAssistant(message: string) {
